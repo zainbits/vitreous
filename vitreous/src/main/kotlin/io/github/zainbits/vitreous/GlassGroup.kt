@@ -214,6 +214,9 @@ internal class GlassGroupNode(
         val shapes = scene
         shapes.clear(style.refractionBand.toPx(), merge.toPx())
         var margin = 0.dp
+        // The most pressed piece, and where the finger is on it (group pixels), for the light under it.
+        var touchLift = 0f
+        var touch = Offset.Unspecified
         for (part in group.parts) {
             if (!part.isAttached) continue
             val c = part.requireLayoutCoordinates()
@@ -234,17 +237,24 @@ internal class GlassGroupNode(
             elastic.compute(pull.offset, w, h, pull.spec.maxPull.toPx(), pull.spec.stretch, round)
             val x = r.left - (w - r.width) / 2f + elastic.shiftX
             val y = r.top - (h - r.height) / 2f + elastic.shiftY
+            val lift = pull.lift
             shapes.add(
                 x, y, w, h, radius,
                 elastic.ux, elastic.uy, elastic.stretch, elastic.squash,
+                lift = lift,
             )
+            val at = pull.touch
+            if (lift > touchLift && at != Offset.Unspecified) {
+                touchLift = lift
+                touch = Offset(r.left + at.x, r.top + at.y)
+            }
             if (pull.spec.maxPull > margin) margin = pull.spec.maxPull
         }
         shapes.commit()
         if (shapes.size > 0) {
             with(pass) {
                 if (backdrop == null) drawSolid(style, margin * 1.25f)
-                else draw(requireGraphicsContext(), backdrop, offset, style, mode, margin * 1.25f)
+                else draw(requireGraphicsContext(), backdrop, offset, style, mode, margin * 1.25f, touch)
             }
         }
         drawContent()
