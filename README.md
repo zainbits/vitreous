@@ -17,6 +17,8 @@ ProvideGlass(clarity = 0.35f, dark = isSystemInDarkTheme()) {   // 0 = ultra-cle
 }
 ```
 
+Also `GlassTextField` (a search field on glass: not elastic, so the cursor can be placed; merges with a neighbouring `GlassIconButton` inside a `GlassGroup`) and `GlassBar` (a floating action bar: a cart summary with a button).
+
 Text and icons on glass keep the theme's `LocalContentColor`: the glass's own tint (whitish on a light theme, dark on a dark one) keeps them readable over any content, so nothing reads the screen behind the glass to swap colours.
 
 No glass behind it? `GlassGroup(backdrop = null, style = GlassStyle(solidColor = ...))` draws the pieces as flat shapes that still merge like liquid and stretch under the finger, with no offscreen pass: for cards in a list, swipe actions and the like.
